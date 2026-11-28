@@ -425,7 +425,7 @@ export const api = {
 export const isAdministrator = (role?: TeamRole) => role === 'SYSTEM_OWNER' || role === 'SYSTEM_ADMIN';
 
 export function signInUrl() {
-  if (typeof window === 'undefined') return '/login';
+  if (typeof window === 'undefined') return '/login?reason=session-expired';
   const returnTo = `${window.location.pathname}${window.location.search}`;
-  return `/login?next=${encodeURIComponent(returnTo)}`;
+  return `/login?reason=session-expired&next=${encodeURIComponent(returnTo)}`;
 }

@@ -13,12 +13,20 @@ export async function proxy(request: NextRequest) {
   }
 
   let response = NextResponse.next({ request });
+  const authCookie = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
+  const hadAuthCookie = request.cookies.getAll().some(cookie => cookie.name === authCookie || cookie.name.startsWith(`${authCookie}.`));
+  const withSessionCookies = (target: NextResponse) => {
+    response.cookies.getAll().forEach(cookie => target.cookies.set(cookie));
+    return target;
+  };
   const supabase = createServerClient(supabaseUrl, publishableKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet) {
+        const previousCookies = response.cookies.getAll();
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
+        previousCookies.forEach(cookie => response.cookies.set(cookie));
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
@@ -29,21 +37,21 @@ export async function proxy(request: NextRequest) {
     const path = request.nextUrl.pathname;
     const publicRoute = path==='/login' || path.startsWith('/auth/') || path.startsWith('/invitations/') || path==='/api/health';
     if (!publicRoute) {
-      if (!data?.claims) return path.startsWith('/api/') ? NextResponse.json({ message: 'Unauthorized' },{ status: 401 })
-        : NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(path)}`,request.url));
+      if (!data?.claims) return withSessionCookies(path.startsWith('/api/') ? NextResponse.json({ message: 'Unauthorized' },{ status: 401 })
+        : NextResponse.redirect(new URL(`/login?${hadAuthCookie ? 'reason=session-expired&' : ''}next=${encodeURIComponent(path)}`,request.url)));
       // This Next route verifies the user and authoritative DB role itself.
       if (path === '/api/team/members') return response;
       const { data: sessionData } = await supabase.auth.getSession();
-      if (!sessionData.session) return NextResponse.redirect(new URL('/login',request.url));
+      if (!sessionData.session) return withSessionCookies(path.startsWith('/api/') ? NextResponse.json({ message: 'Unauthorized' },{ status: 401 })
+        : NextResponse.redirect(new URL('/login?reason=session-expired',request.url)));
       const decision = await enforceAffiliateRoute(request,sessionData.session.access_token);
       if (decision) {
-        response.cookies.getAll().forEach(cookie => decision.cookies.set(cookie));
-        return decision;
+        return withSessionCookies(decision);
       }
     }
   } catch {
     if (request.nextUrl.pathname!=='/login' && !request.nextUrl.pathname.startsWith('/auth/')) {
-      return new NextResponse('Team access is temporarily unavailable.',{ status: 503 });
+      return withSessionCookies(new NextResponse('Team access is temporarily unavailable.',{ status: 503 }));
     }
   }
   return response;

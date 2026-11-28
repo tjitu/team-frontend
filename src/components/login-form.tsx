@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { markSessionStarted } from '@/lib/session';
+import { clearSessionCache } from '@/lib/api';
+import { checkLoginSession } from '@/lib/login-session';
 
 function safeNextPath(value: string | undefined) {
   if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\') || value.startsWith('/login')) return '/';
@@ -31,10 +33,12 @@ export function LoginForm({
 
   useEffect(() => {
     let active = true;
-    if (initialNotice) return;
+    if (initialNotice || initialError) return;
     try {
-      void createSupabaseBrowserClient().auth.getSession().then(({ data, error: sessionError }) => {
-        if (active && !sessionError && data.session) router.replace(destination);
+      void checkLoginSession(createSupabaseBrowserClient()).then(result => {
+        if (!active) return;
+        if (result.canRedirect) router.replace(destination);
+        else if (result.message) setError(result.message);
       }).catch(() => {
         if (active) setError('Supabase Auth is unavailable. Reload the page and try again.');
       });
@@ -42,7 +46,7 @@ export function LoginForm({
       if (active) setError('Supabase is not configured. Contact your administrator.');
     }
     return () => { active = false; };
-  }, [destination, router, initialNotice]);
+  }, [destination, router, initialNotice, initialError]);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,6 +69,9 @@ export function LoginForm({
         authError = result.error;
       }
       if (authError) throw authError;
+      const access = await checkLoginSession(client);
+      if (!access.canRedirect) throw new Error(access.message || 'Sign in again to access Team.');
+      clearSessionCache();
       markSessionStarted();
       router.replace(destination);
       router.refresh();

@@ -1,4 +1,5 @@
 import { LoginForm } from '@/components/login-form';
+import { loginErrorMessage } from '@/lib/login-session';
 
 export default async function LoginPage({
   searchParams,
@@ -9,16 +10,12 @@ export default async function LoginPage({
   const initialNotice =
     reason === 'inactivity'
       ? 'You have been logged out after 12 hours of inactivity in this browser.'
-      : undefined;
+      : reason === 'session-expired' ? 'Your session has expired. Sign in again.' : undefined;
 
   return (
     <LoginForm
       nextPath={next}
-      initialError={
-        error === 'auth-callback'
-          ? 'This sign-in link is invalid or has expired. Ask an administrator to resend the invitation.'
-          : undefined
-      }
+      initialError={loginErrorMessage(error)}
       initialNotice={initialNotice}
     />
   );
