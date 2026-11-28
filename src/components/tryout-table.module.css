@@ -64,6 +64,8 @@
   font-weight: 600;
 }
 
+.participants .pending dt,.participants .pending dd { color: var(--warning, var(--foreground)); font-weight: 600; }
+
 .participants > div:first-child dt {
   color: var(--foreground);
   font-weight: 600;

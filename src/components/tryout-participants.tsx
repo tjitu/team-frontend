@@ -1,12 +1,12 @@
 ﻿'use client';
 
-import { useState } from 'react';
-import { Users } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
 import { api } from '@/lib/api';
 import type { Tryout } from './tryout-table-types';
 import styles from './tryout-participants.module.css';
 import { GrowthVerificationQueue } from './registration-growth/growth-verification-queue';
 import growthStyles from './registration-growth/growth.module.css';
+import { OperationalDialog } from './ui/operational-dialog';
 
 type Participant = {
   id: string; userId: string; name: string; email: string; status: string;
@@ -15,14 +15,15 @@ type Participant = {
 };
 const labels: Record<string, string> = { NOT_STARTED: 'Belum mengerjakan', IN_PROGRESS: 'Sedang mengerjakan', FINISHED: 'Selesai' };
 
-export function TryoutParticipants({ tryout, disabled, onChanged }: { tryout: Tryout; disabled: boolean; onChanged: () => void }) {
-  const [open, setOpen] = useState(false);
+export function TryoutParticipants({ tryout, onClose, onChanged }: { tryout: Tryout; onClose: () => void; onChanged: () => void }) {
+  const titleId = useId();
   const [tab, setTab] = useState<'results' | 'verification'>('results');
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [participants, setParticipants] = useState<Participant[]>([]);
   const path = `/team/control-center/tryouts/${encodeURIComponent(tryout.id)}/participants`;
+  useEffect(() => { void load(); }, [path]);
 
   async function load() {
     setLoading(true); setError('');
@@ -39,24 +40,23 @@ export function TryoutParticipants({ tryout, disabled, onChanged }: { tryout: Tr
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Reset gagal.'); }
     finally { setBusy(''); }
   }
-  return <>
-    <button type="button" className="table-action-btn" disabled={disabled} onClick={() => { setOpen(true); void load(); }}>
-      <Users className="action-icon" /> Peserta
-    </button>
-    {open && <div className="modal-overlay" role="presentation">
-      <section className={styles.dialog} role="dialog" aria-modal="true" aria-label={`Peserta ${tryout.title}`}>
+  return <OperationalDialog wide labelledBy={titleId} onClose={onClose} busy={Boolean(busy)}>
         <div className={styles.header}>
-          <div><h2>Peserta: {tryout.title}</h2><p>Peringkat sementara berdasarkan skor IRT peserta yang sudah selesai, termasuk yang selesai setelah periode berakhir. Muat ulang untuk memperbarui.</p></div>
+          <div><h2 id={titleId}>Peserta: {tryout.title}</h2><p>Kelola hasil pengerjaan dan verifikasi pendaftaran peserta.</p></div>
+          <div className={styles.headerActions}>
           {tab === 'results' && <button type="button" className="table-action-btn" disabled={loading} onClick={() => void load()}>Muat ulang</button>}
-          <button type="button" className="table-action-btn" onClick={() => setOpen(false)}>Tutup</button>
+          <button type="button" className="table-action-btn" disabled={Boolean(busy)} onClick={onClose}>Tutup</button>
+          </div>
         </div>
         <nav className={growthStyles.tabs} aria-label="Manajemen peserta">
-          <button type="button" className={`button ${tab === 'results' ? 'button-primary' : 'button-secondary'}`} onClick={() => setTab('results')}>Hasil peserta</button>
-          <button type="button" className={`button ${tab === 'verification' ? 'button-primary' : 'button-secondary'}`} onClick={() => setTab('verification')}>Verifikasi pendaftaran</button>
+          <button type="button" aria-pressed={tab === 'results'} className={`button ${tab === 'results' ? 'button-primary' : 'button-secondary'}`} onClick={() => setTab('results')}>Hasil peserta</button>
+          <button type="button" aria-pressed={tab === 'verification'} className={`button ${tab === 'verification' ? 'button-primary' : 'button-secondary'}`} onClick={() => setTab('verification')}>Verifikasi pendaftaran</button>
         </nav>
+        <div className={styles.body}>
         {tab === 'verification' ? <GrowthVerificationQueue tryoutId={tryout.id} onChanged={onChanged} /> : <>
+        <p className={growthStyles.muted}>Peringkat sementara berdasarkan skor IRT peserta yang sudah selesai, termasuk setelah periode berakhir. Muat ulang untuk memperbarui.</p>
         {tryout.scheduledEnd && new Date(tryout.scheduledEnd).getTime() < Date.now() && <p>Periode tryout telah berakhir. Sesuaikan jadwal jika peserta perlu mengerjakan ulang.</p>}
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert" className={growthStyles.error}>{error}</p>}
         {loading ? <p>Memuat peserta...</p> : participants.length === 0 ? <p>Belum ada peserta.</p> :
           <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Peringkat</th><th>Nama</th><th>Email</th><th>Status</th><th>Benar</th><th>Salah</th><th>Kosong</th><th>Skor IRT</th><th>Aksi</th></tr></thead><tbody>
             {participants.map((participant) => <tr key={participant.id}>
@@ -69,7 +69,6 @@ export function TryoutParticipants({ tryout, disabled, onChanged }: { tryout: Tr
             </tr>)}
           </tbody></table></div>}
         </>}
-      </section>
-    </div>}
-  </>;
+        </div>
+    </OperationalDialog>;
 }

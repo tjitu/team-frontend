@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "test:auth": "node --test test/auth-redirect.test.cjs",
-    "test:growth": "node --test test/growth-ui.test.cjs",
+    "test:growth": "node --test test/growth-ui.test.cjs test/growth-bulk-review.test.cjs",
     "test:affiliate": "node --test test/affiliate-ui.test.cjs test/team-member-creation.test.cjs",
     "dev": "next dev -p 3100",
     "build": "next build",

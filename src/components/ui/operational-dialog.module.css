@@ -1,0 +1,8 @@
+.dialog { margin: auto; padding: 0; width: min(44rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 2rem); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--popover); color: var(--foreground); box-shadow: var(--shadow-dialog); overflow: hidden; text-align: left; white-space: normal; font-size: .875rem; line-height: 1.5; }
+.dialog[open] { display: flex; flex-direction: column; }
+.dialog::backdrop { background: var(--overlay-scrim); }
+.wide { width: min(76rem, calc(100vw - 2rem)); height: min(56rem, calc(100dvh - 2rem)); }
+.dialog :is(button, input, select, textarea, a, summary):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.dialog :global(button.button-primary), :global(html.dark) .dialog :global(button.button-primary),
+.dialog :global(button.button-primary) *, :global(html.dark) .dialog :global(button.button-primary) * { color: var(--primary-foreground) !important; stroke: currentColor !important; }
+@media (max-width: 640px) { .dialog { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); } .wide { height: calc(100dvh - 1rem); } }

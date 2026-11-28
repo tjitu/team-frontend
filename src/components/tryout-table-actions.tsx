@@ -1,19 +1,19 @@
 'use client';
 
-import { CheckCircle2, Edit, ExternalLink, Layers, RotateCcw, Sliders, Trash2 } from 'lucide-react';
+import { CheckCircle2, Edit, ExternalLink, Layers, RotateCcw, Sliders, Trash2, Users } from 'lucide-react';
 import type { Tryout, TryoutActions, TryoutLifecycle } from './tryout-table-types';
-import { TryoutParticipants } from './tryout-participants';
 
 interface Props extends TryoutActions {
   tryout: Tryout;
   lifecycle: TryoutLifecycle;
   isBusy: boolean;
   isDeleting: boolean;
+  onParticipants: (tryout: Tryout) => void;
 }
 
 export function TryoutTableActions({
   tryout, lifecycle, isBusy, isDeleting,
-  onAutoBalance, onManageQuestions, onSandbox, onWorkflow, onEdit, onDelete, onParticipantsChanged,
+  onAutoBalance, onManageQuestions, onSandbox, onWorkflow, onEdit, onDelete, onParticipants,
 }: Props) {
   const disabled = isBusy || isDeleting;
   const isPublished = lifecycle !== 'DRAFT';
@@ -21,7 +21,9 @@ export function TryoutTableActions({
 
   return (
     <div className="table-action-stack">
-      <TryoutParticipants tryout={tryout} disabled={disabled} onChanged={onParticipantsChanged} />
+      <button type="button" className="table-action-btn" disabled={disabled} onClick={() => onParticipants(tryout)}>
+        <Users className="action-icon" /> Peserta
+      </button>
       <button type="button" className="table-action-btn" disabled={disabled}
         onClick={() => onAutoBalance(tryout)} title="Atur Auto-Balance komposisi tipe, level, dan materi tryout">
         <Sliders className="action-icon" /> Auto-Balance

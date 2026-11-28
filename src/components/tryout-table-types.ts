@@ -26,6 +26,7 @@ export interface Tryout {
   questionCount?: number;
   readyQuestionCount?: number;
   registrantCount?: number;
+  pendingVerificationCount?: number;
   notStartedCount?: number;
   inProgressCount?: number;
   finishedCount?: number;

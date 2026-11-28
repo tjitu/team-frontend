@@ -14,6 +14,12 @@ Open the existing participants dialog ? **Verifikasi pendaftaran** for counts, s
 
 The review dialog uses native modal focus isolation/Escape, mobile scrolling and existing light/dark tokens. Analytics distinguishes declarations/clicks from verified engagement/membership.
 
+For several approvals, open **Peserta > Verifikasi pendaftaran**, select pending rows (or select all pending rows on the current page), then press **Verifikasi pilihan**. Review contact details, external links and each participant's independent administrator checklist in one dialog. Press **Setujui N pendaftaran** after all required checks are complete. Up to 50 submissions can be selected per page; changing filters or pages clears selection. Only pending submissions can be selected.
+
+Approvals reuse the authorized, version-checked review endpoint for each submission. Successful saves leave the selection immediately; individual failures remain with their error and a reload action, so retrying does not resubmit successful approvals. Single-participant rejection and **Simpan & berikutnya** remain available. Refreshing catalog counts preserves the participants dialog and current review. The **Pendaftar** column shows **Menunggu verifikasi** from pending registration records separately from participants with tryout access; sandbox users are excluded.
+
+`npm run test:growth` also covers independent bulk approval requirements and partial success/retry. Browser verification uses actual table/dialog components with synthetic API responses in desktop light and mobile dark layouts, including scroll containment, nested Escape, progress saving and continuation after catalog refresh.
+
 Deploy updated Main DB migrations and APIs before using these settings. No new frontend environment variable or browser secret is needed. `npm run test:growth` covers independent admin requirements, optional/disabled tasks, community checks, rejection options and WIB dates. Existing account/affiliate regressions remain available. Isolated Chromium also passed actual components/services through both participant flows, global link saving, manual decisions, Save & Next, search, mobile/dark mode and keyboard behavior. Real identity was substituted only in the local browser harness; external activity remains manually checked.
 
 See `registration-growth-files.md` for source inventory.

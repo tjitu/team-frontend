@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { OperationalDialog } from '../ui/operational-dialog';
 import { api } from '@/lib/api';
 import { formatGrowthDate, rejectionOptions, statusLabels, verificationItems, type AdminItem, type VerificationDetail, type VerificationHistory } from './types';
 import styles from './growth.module.css';
@@ -8,7 +9,7 @@ type Detail = { registration: VerificationDetail; history: VerificationHistory[]
 export function GrowthReviewDialog({ tryoutId, registrationId, onClose, onChanged }: {
   tryoutId: string; registrationId: string; onClose: () => void; onChanged: (nextId: string | null) => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [checks, setChecks] = useState<Partial<Record<AdminItem, boolean>>>({});
   const [reasons, setReasons] = useState<string[]>([]);
@@ -17,7 +18,6 @@ export function GrowthReviewDialog({ tryoutId, registrationId, onClose, onChange
   const [error, setError] = useState(''), [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
   const path = `/team/control-center/tryouts/${encodeURIComponent(tryoutId)}/registrations/${encodeURIComponent(registrationId)}`;
-  useEffect(() => { dialog.current?.showModal(); return () => { dialog.current?.close(); }; }, []);
   useEffect(() => {
     let cancelled = false; setDetail(null); setError(''); setReasons([]); setOther(false); setCustom(''); setDecision('APPROVE');
     api.get<Detail>(path, { force: true }).then(value => {
@@ -44,9 +44,10 @@ export function GrowthReviewDialog({ tryoutId, registrationId, onClose, onChange
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Verifikasi gagal disimpan.'); }
     finally { setBusy(false); }
   }
-  return <dialog ref={dialog} className={styles.dialog} aria-labelledby="growth-review-title" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
-    <header className={styles.header}><div><h3 id="growth-review-title">Verifikasi Pendaftaran</h3>{registration && <p>{registration.name}<br /><span className={styles.muted}>{registration.email}</span></p>}</div>
+  return <OperationalDialog labelledBy={titleId} onClose={onClose} busy={busy}>
+    <header className={styles.header}><div><h3 id={titleId}>Verifikasi Pendaftaran</h3>{registration && <p>{registration.name}<br /><span className={styles.muted}>{registration.email}</span></p>}</div>
       <button className="button button-secondary" type="button" disabled={busy} onClick={onClose}>Tutup</button></header>
+    <div className={styles.reviewBody}>
     {error && <div role="alert" className={styles.error}>{error} <button type="button" className="table-action-btn" disabled={busy} onClick={() => setRetry(value => value + 1)}>Muat ulang</button></div>}
     {!registration ? <p>Memuat pengajuan...</p> : <>
       <p className={styles.muted}>{statusLabels[registration.status]} · {formatGrowthDate(registration.submittedAt)} WIB</p>
@@ -85,5 +86,6 @@ export function GrowthReviewDialog({ tryoutId, registrationId, onClose, onChange
           {item.after.instagramUsername && `@${item.after.instagramUsername} · `}{item.after.rejectionReasons?.join(' ')}<br /><span className={styles.muted}>Oleh {item.actorId}</span></p>)}
       </details>
     </>}
-  </dialog>;
+    </div>
+  </OperationalDialog>;
 }

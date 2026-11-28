@@ -1,9 +1,11 @@
 'use client';
 
 import { createColumnHelper } from '@tanstack/react-table';
+import { useState } from 'react';
 import { DataTable } from './ui/data-table';
 import type { DataTableFeatures } from './ui/data-table-features';
 import { TryoutTableActions } from './tryout-table-actions';
+import { TryoutParticipants } from './tryout-participants';
 import type { Tryout, TryoutActions, TryoutLifecycle } from './tryout-table-types';
 import styles from './tryout-table.module.css';
 
@@ -20,6 +22,7 @@ interface Props extends TryoutActions {
 }
 
 export function TryoutTable({ tryouts, deletingId, busyId, getLifecycle, formatDate, ...actions }: Props) {
+  const [participantTryout, setParticipantTryout] = useState<Tryout | null>(null);
   const columns = [
     column.accessor('title', {
       header: 'Tryout',
@@ -58,10 +61,11 @@ export function TryoutTable({ tryouts, deletingId, busyId, getLifecycle, formatD
     }),
     column.display({
       id: 'participants',
-      header: 'Peserta',
+      header: 'Pendaftar',
       cell: ({ row: { original: tryout } }) => (
         <dl className={styles.participants}>
           <div><dt>Registrants</dt><dd>{Number(tryout.registrantCount ?? 0)}</dd></div>
+          <div className={Number(tryout.pendingVerificationCount) > 0 ? styles.pending : undefined}><dt>Menunggu verifikasi</dt><dd>{tryout.pendingVerificationCount == null ? '—' : Number(tryout.pendingVerificationCount)}</dd></div>
           <div><dt>Belum</dt><dd>{Number(tryout.notStartedCount ?? 0)}</dd></div>
           <div><dt>Sedang</dt><dd>{Number(tryout.inProgressCount ?? 0)}</dd></div>
           <div><dt>Selesai</dt><dd>{Number(tryout.finishedCount ?? 0)}</dd></div>
@@ -73,10 +77,15 @@ export function TryoutTable({ tryouts, deletingId, busyId, getLifecycle, formatD
       header: 'Actions',
       cell: ({ row: { original: tryout } }) => (
         <TryoutTableActions {...actions} tryout={tryout} lifecycle={getLifecycle(tryout)}
-          isBusy={busyId === tryout.id} isDeleting={deletingId === tryout.id} />
+          isBusy={busyId === tryout.id} isDeleting={deletingId === tryout.id} onParticipants={setParticipantTryout} />
       ),
     }),
   ];
 
-  return <DataTable columns={columns} data={tryouts} emptyMessage="Tidak ada tryout pada filter status ini." />;
+  return <>
+    <DataTable columns={columns} data={tryouts} emptyMessage="Tidak ada tryout pada filter status ini." />
+    {participantTryout && <TryoutParticipants key={participantTryout.id}
+      tryout={tryouts.find(tryout => tryout.id === participantTryout.id) ?? participantTryout}
+      onClose={() => setParticipantTryout(null)} onChanged={actions.onParticipantsChanged} />}
+  </>;
 }

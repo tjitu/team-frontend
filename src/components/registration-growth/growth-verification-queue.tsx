@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { GrowthReviewDialog } from './growth-review-dialog';
 import { GrowthAnalytics } from './growth-analytics';
+import { GrowthBulkReviewDialog } from './growth-bulk-review-dialog';
 import { formatGrowthDate, statusLabels, type VerificationQueue } from './types';
 import styles from './growth.module.css';
 
@@ -12,6 +13,9 @@ export function GrowthVerificationQueue({ tryoutId, onChanged }: { tryoutId: str
   const [page, setPage] = useState(0), [refresh, setRefresh] = useState(0);
   const [data, setData] = useState<VerificationQueue | null>(null);
   const request = useRef(0);
+  const selectAll = useRef<HTMLInputElement>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkIds, setBulkIds] = useState<string[] | null>(null);
   const [loading, setLoading] = useState(true), [error, setError] = useState(''), [selected, setSelected] = useState<string | null>(null);
   const load = useCallback(async () => {
     const generation = ++request.current;
@@ -21,7 +25,10 @@ export function GrowthVerificationQueue({ tryoutId, onChanged }: { tryoutId: str
     setLoading(true); setError('');
     try {
       const value = await api.get<VerificationQueue>(`/team/control-center/tryouts/${encodeURIComponent(tryoutId)}/registrations?${query}`, { force: true });
-      if (generation === request.current) setData(value);
+      if (generation === request.current) {
+        setData(value);
+        setSelectedIds(ids => ids.filter(id => value.items.some(item => item.id === id && item.status === 'PENDING_VERIFICATION')));
+      }
     }
     catch (cause) { if (generation === request.current) setError(cause instanceof Error ? cause.message : 'Pengajuan gagal dimuat.'); }
     finally { if (generation === request.current) setLoading(false); }
@@ -30,6 +37,14 @@ export function GrowthVerificationQueue({ tryoutId, onChanged }: { tryoutId: str
     const timer = setTimeout(() => { void load(); }, 250);
     return () => { clearTimeout(timer); request.current += 1; };
   }, [load, refresh]);
+  useEffect(() => { setSelectedIds([]); }, [q, status, from, to, page, storyPriority]);
+  const pendingIds = data?.items.filter(item => item.status === 'PENDING_VERIFICATION').map(item => item.id) ?? [];
+  useEffect(() => {
+    if (selectAll.current) selectAll.current.indeterminate = selectedIds.length > 0 && selectedIds.length < pendingIds.length;
+  }, [selectedIds.length, pendingIds.length, loading]);
+  function toggle(id: string, checked: boolean) {
+    setSelectedIds(ids => checked ? [...ids, id] : ids.filter(value => value !== id));
+  }
   function changed(nextId: string | null) { setSelected(nextId); setRefresh(value => value + 1); onChanged(); }
   return <section className={styles.section} aria-label="Verifikasi pendaftaran">
     <h3>Verifikasi Pendaftaran</h3>
@@ -47,9 +62,14 @@ export function GrowthVerificationQueue({ tryoutId, onChanged }: { tryoutId: str
     <label className="control-check"><input type="checkbox" checked={storyPriority} onChange={e => { setStoryPriority(e.target.checked); setPage(0); }} /> Prioritaskan Story yang belum diperiksa</label>
     <p className={styles.muted}>Pengajuan terlama ditampilkan lebih dahulu. Waktu Story berlalu tidak menolak pendaftaran secara otomatis.</p>
     {error && <p role="alert" className={styles.error}>{error}</p>}
+    <div className={styles.bulkBar}>
+      <span>{selectedIds.length} dipilih · Pilihan berlaku untuk halaman ini (maks. 50).</span>
+      <button type="button" className="button button-primary" disabled={loading || Boolean(error) || !selectedIds.length} onClick={() => setBulkIds([...selectedIds])}>Verifikasi pilihan ({selectedIds.length})</button>
+    </div>
     {loading ? <p>Memuat pengajuan...</p> : !data?.items.length ? <p>Belum ada pengajuan yang sesuai.</p> : <div className={styles.tableWrap}><table className={styles.table}>
-      <thead><tr><th>Peserta</th><th>Email</th><th>Instagram</th><th>Diajukan (WIB)</th><th>Status</th><th>Aksi</th></tr></thead>
+      <thead><tr><th><input ref={selectAll} type="checkbox" aria-label="Pilih semua pengajuan menunggu di halaman ini" disabled={!pendingIds.length} checked={pendingIds.length > 0 && selectedIds.length === pendingIds.length} onChange={e => setSelectedIds(e.target.checked ? pendingIds : [])} /></th><th>Peserta</th><th>Email</th><th>Instagram</th><th>Diajukan (WIB)</th><th>Status</th><th>Aksi</th></tr></thead>
       <tbody>{data.items.map(item => <tr key={item.id}>
+        <td><input type="checkbox" aria-label={`Pilih ${item.name}`} disabled={item.status !== 'PENDING_VERIFICATION'} checked={selectedIds.includes(item.id)} onChange={e => toggle(item.id, e.target.checked)} /></td>
         <td>{item.name}</td><td>{item.email}</td><td>{item.instagramUsername ? <a href={`https://www.instagram.com/${encodeURIComponent(item.instagramUsername)}/`} target="_blank" rel="noopener noreferrer">@{item.instagramUsername}</a> : '—'}</td>
         <td>{formatGrowthDate(item.submittedAt)}{item.status === 'PENDING_VERIFICATION' && item.storyEnabled && !item.storyChecked && <div className={styles.urgent}>Story perlu diperiksa</div>}</td>
         <td>{statusLabels[item.status]}{item.approvalMethod === 'PAID' && <div className={styles.muted}>Akses berbayar</div>}{item.approvalMethod === 'CHECKLIST' && <div className={styles.muted}>Tanpa verifikasi manual</div>}</td>
@@ -60,5 +80,8 @@ export function GrowthVerificationQueue({ tryoutId, onChanged }: { tryoutId: str
       <span>Halaman {page + 1}</span><button type="button" className="button button-secondary" disabled={loading || !data || data.items.length < data.limit} onClick={() => setPage(value => value + 1)}>Berikutnya</button></div>
     <GrowthAnalytics tryoutId={tryoutId} refresh={refresh} />
     {selected && <GrowthReviewDialog key={selected} tryoutId={tryoutId} registrationId={selected} onClose={() => { setSelected(null); setRefresh(value => value + 1); }} onChanged={changed} />}
+    {bulkIds && <GrowthBulkReviewDialog tryoutId={tryoutId} ids={bulkIds} onClose={didChange => {
+      setBulkIds(null); setSelectedIds([]); setRefresh(value => value + 1); if (didChange) onChanged();
+    }} />}
   </section>;
 }
