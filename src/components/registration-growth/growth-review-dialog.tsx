@@ -50,10 +50,12 @@ export function GrowthReviewDialog({ tryoutId, registrationId, onClose, onChange
     {error && <div role="alert" className={styles.error}>{error} <button type="button" className="table-action-btn" disabled={busy} onClick={() => setRetry(value => value + 1)}>Muat ulang</button></div>}
     {!registration ? <p>Memuat pengajuan...</p> : <>
       <p className={styles.muted}>{statusLabels[registration.status]} · {formatGrowthDate(registration.submittedAt)} WIB</p>
+      {registration.contactDetails && <p className={styles.muted}>WhatsApp: {registration.contactDetails.phoneNumber}<br />Email pendaftaran: {registration.contactDetails.email}<br />Sekolah: {registration.contactDetails.school}</p>}
       <nav className={styles.links} aria-label="Tautan verifikasi">
         {registration.instagramUsername && <a href={`https://www.instagram.com/${encodeURIComponent(registration.instagramUsername)}/`} target="_blank" rel="noopener noreferrer">@{registration.instagramUsername}</a>}
         <a href={registration.configSnapshot.profileUrl} target="_blank" rel="noopener noreferrer">Profil JITU</a>
         {registration.configSnapshot.campaignUrl && <a href={registration.configSnapshot.campaignUrl} target="_blank" rel="noopener noreferrer">Postingan kampanye</a>}
+        {registration.configSnapshot.items.community?.enabled && <a href={registration.configSnapshot.community.url} target="_blank" rel="noopener noreferrer">Komunitas JITU</a>}
       </nav>
       <p className={styles.muted}>Checklist peserta adalah pernyataan peserta. Konfirmasi pemeriksaan admin secara terpisah.</p>
       <fieldset className={styles.checklist} disabled={!pending || busy}><legend>Pemeriksaan admin</legend>

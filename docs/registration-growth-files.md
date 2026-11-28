@@ -8,6 +8,7 @@ See `registration-growth.md` for behavior, configuration, migrations, tests and 
 - `package.json`
 - `src/app/control-center/page.tsx`
 - `src/components/registration-growth/growth-analytics.tsx`
+- `src/components/registration-growth/growth-global-settings.tsx`
 - `src/components/registration-growth/growth-review-dialog.tsx`
 - `src/components/registration-growth/growth-settings.tsx`
 - `src/components/registration-growth/growth-verification-queue.tsx`
