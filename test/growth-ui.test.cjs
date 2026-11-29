@@ -13,13 +13,13 @@ test('disabled and optional requirements control only the corresponding administ
  assert.deepEqual(verificationItems({...config,items:{follow:{enabled:false},likeTag:{enabled:false},story:{enabled:false}}}),[]);
 });
 test('rejection options cover required social checks, missing accounts and unverifiable activity',()=>{
- assert.equal(rejectionOptions.length,9);assert.ok(rejectionOptions.includes('Username Instagram tidak ditemukan.'));assert.ok(rejectionOptions.includes('Aktivitas Instagram tidak dapat diverifikasi.'));
+ assert.equal(rejectionOptions.length,8);assert.ok(rejectionOptions.includes('Username Instagram tidak ditemukan.'));assert.ok(rejectionOptions.includes('Aktivitas Instagram tidak dapat diverifikasi.'));
 });
 test('queue timestamps use WIB regardless of host timezone',()=>{
  assert.match(formatGrowthDate('2026-11-28T18:30:00Z'),/29 Nov 2026/);assert.match(formatGrowthDate('2026-11-28T18:30:00Z'),/01[.:]30/);
 });
-test('community review has an independent required admin check',()=>{
+test('community invitation does not add a required registration check',()=>{
  const items=verificationItems({...config,items:{follow:{enabled:true,required:true},likeTag:{enabled:false},story:{enabled:false},community:{enabled:true,required:true}}});
- assert.deepEqual(items.map(x=>x.key),['community','follow']);assert.ok(items.every(x=>x.required));
- assert.ok(rejectionOptions.includes('Belum join Komunitas JITU.'));
+ assert.deepEqual(items.map(x=>x.key),['follow']);assert.ok(items.every(x=>x.required));
+ assert.ok(!rejectionOptions.includes('Belum join Komunitas JITU.'));
 });

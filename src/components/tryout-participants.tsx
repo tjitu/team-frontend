@@ -7,6 +7,7 @@ import styles from './tryout-participants.module.css';
 import { GrowthVerificationQueue } from './registration-growth/growth-verification-queue';
 import growthStyles from './registration-growth/growth.module.css';
 import { OperationalDialog } from './ui/operational-dialog';
+import { RemoveTryoutRegistration } from './remove-tryout-registration';
 
 type Participant = {
   id: string; userId: string; name: string; email: string; status: string;
@@ -65,7 +66,11 @@ export function TryoutParticipants({ tryout, onClose, onChanged }: { tryout: Try
               <td>{participant.correctCount ?? '—'}</td><td>{participant.wrongCount ?? '—'}</td>
               <td>{participant.emptyCount ?? '—'}</td>
               <td>{participant.score != null ? Math.round(participant.score) : '—'}</td>
-              <td>{['FINISHED', 'IN_PROGRESS'].includes(participant.status) && <button type="button" className="table-action-btn" disabled={Boolean(busy)} onClick={() => void reset(participant)}>{busy === participant.id ? 'Mereset...' : 'Reset pengerjaan'}</button>}</td>
+              <td><div className={growthStyles.actions}>
+                {['FINISHED', 'IN_PROGRESS'].includes(participant.status) && <button type="button" className="table-action-btn" disabled={Boolean(busy)} onClick={() => void reset(participant)}>{busy === participant.id ? 'Mereset...' : 'Reset pengerjaan'}</button>}
+                <RemoveTryoutRegistration tryoutId={tryout.id} participant={{ ...participant, attemptId: participant.id }} disabled={Boolean(busy)}
+                  onRemoved={async () => { await load(); onChanged(); }} />
+              </div></td>
             </tr>)}
           </tbody></table></div>}
         </>}

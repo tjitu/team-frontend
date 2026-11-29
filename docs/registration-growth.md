@@ -23,3 +23,9 @@ Approvals reuse the authorized, version-checked review endpoint for each submiss
 Deploy updated Main DB migrations and APIs before using these settings. No new frontend environment variable or browser secret is needed. `npm run test:growth` covers independent admin requirements, optional/disabled tasks, community checks, rejection options and WIB dates. Existing account/affiliate regressions remain available. Isolated Chromium also passed actual components/services through both participant flows, global link saving, manual decisions, Save & Next, search, mobile/dark mode and keyboard behavior. Real identity was substituted only in the local browser harness; external activity remains manually checked.
 
 See `registration-growth-files.md` for source inventory.
+
+## Remove registration
+
+The participant results table and verification queue both offer **Hapus pendaftaran** for each student. The shared confirmation names the student, explains irreversible enrollment/progress removal and confirms that purchased discussion access remains without a coin refund. Cancellation sends no request; duplicate clicks are suppressed; failures remain visible in the dialog. Success reloads rows, summaries, selections and tryout participant counts.
+
+The request uses the stable student userId and the attemptId or verificationId/version currently displayed. A stale registration or finalized ranking/prize dependency is rejected by the backend. No database migration is required. `npm run test:registration-removal` exercises the shared component behavior; existing growth tests also cover Instagram-only checklist/bulk review after resolving upstream conflict markers.

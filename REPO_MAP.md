@@ -59,3 +59,5 @@ team-frontend/
 * Free registration now collects WhatsApp/contact email/school first; blank campaign requires follow + community, campaign mode retains follow + campaign tasks. One mutable Main DB `TryoutGrowthSettings` destination is edited through Team `tryout-growth/settings`; contact snapshots and independent community review preserve privacy/audit. See `docs/registration-growth.md`.
 
 * **Tryout lifecycle & prizes**: `components/tryout-lifecycle/` (lifecycle section inside the tryout editor) and `components/prize-distribution/` (Distribusi Hadiah tracker under the tryout table). Verification queue/review reuse `components/registration-growth/`.
+
+* **Remove registration**: `remove-tryout-registration.tsx` provides the shared confirmation action in the participant results and verification queue. It sends the viewed attempt or verification revision, refreshes counts/rows after success and keeps errors in the confirmation. Purchases remain intact. `npm run test:registration-removal` covers cancellation, duplicate clicks, errors and identity/version routing.

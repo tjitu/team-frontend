@@ -8,7 +8,8 @@
     "test:affiliate": "node --test test/affiliate-ui.test.cjs test/team-member-creation.test.cjs",
     "dev": "next dev -p 3100",
     "build": "next build",
-    "start": "next start -p 3100"
+    "start": "next start -p 3100",
+    "test:registration-removal": "node --test test/registration-removal-ui.test.cjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

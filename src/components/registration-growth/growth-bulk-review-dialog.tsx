@@ -75,7 +75,7 @@ export function GrowthBulkReviewDialog({ tryoutId, ids, onClose }: {
             {entry.registration.instagramUsername && <a href={`https://www.instagram.com/${encodeURIComponent(entry.registration.instagramUsername)}/`} target="_blank" rel="noopener noreferrer">@{entry.registration.instagramUsername}</a>}
             <a href={entry.registration.configSnapshot.profileUrl} target="_blank" rel="noopener noreferrer">Profil JITU</a>
             {entry.registration.configSnapshot.campaignUrl && <a href={entry.registration.configSnapshot.campaignUrl} target="_blank" rel="noopener noreferrer">Postingan kampanye</a>}
-            {entry.registration.configSnapshot.items.community?.enabled && <a href={entry.registration.configSnapshot.community.url} target="_blank" rel="noopener noreferrer">Komunitas JITU</a>}
+            {entry.registration.configSnapshot.community.enabled && <a href={entry.registration.configSnapshot.community.url} target="_blank" rel="noopener noreferrer">Komunitas JITU</a>}
           </nav>
           <fieldset className={styles.checklist} disabled={busy || loading || entry.registration.status !== 'PENDING_VERIFICATION'}><legend>Pemeriksaan admin untuk {entry.registration.name}</legend>
             {verificationItems(entry.registration.configSnapshot).map(item => <label key={item.key}><input type="checkbox" checked={Boolean(entry.checks[item.key])}
