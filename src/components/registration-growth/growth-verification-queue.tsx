@@ -67,10 +67,16 @@ export function GrowthVerificationQueue({ tryoutId, onChanged }: { tryoutId: str
       <button type="button" className="button button-primary" disabled={loading || Boolean(error) || !selectedIds.length} onClick={() => setBulkIds([...selectedIds])}>Verifikasi pilihan ({selectedIds.length})</button>
     </div>
     {loading ? <p>Memuat pengajuan...</p> : !data?.items.length ? <p>Belum ada pengajuan yang sesuai.</p> : <div className={styles.tableWrap}><table className={styles.table}>
+<<<<<<< Updated upstream
       <thead><tr><th><input ref={selectAll} type="checkbox" aria-label="Pilih semua pengajuan menunggu di halaman ini" disabled={!pendingIds.length} checked={pendingIds.length > 0 && selectedIds.length === pendingIds.length} onChange={e => setSelectedIds(e.target.checked ? pendingIds : [])} /></th><th>Peserta</th><th>Email</th><th>Instagram</th><th>Diajukan (WIB)</th><th>Status</th><th>Aksi</th></tr></thead>
       <tbody>{data.items.map(item => <tr key={item.id}>
         <td><input type="checkbox" aria-label={`Pilih ${item.name}`} disabled={item.status !== 'PENDING_VERIFICATION'} checked={selectedIds.includes(item.id)} onChange={e => toggle(item.id, e.target.checked)} /></td>
         <td>{item.name}</td><td>{item.email}</td><td>{item.instagramUsername ? <a href={`https://www.instagram.com/${encodeURIComponent(item.instagramUsername)}/`} target="_blank" rel="noopener noreferrer">@{item.instagramUsername}</a> : '—'}</td>
+=======
+      <thead><tr><th>Peserta</th><th>Email</th><th>Metode</th><th>Instagram</th><th>Diajukan (WIB)</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>{data.items.map(item => <tr key={item.id}>
+        <td>{item.name}</td><td>{item.email}</td><td>Gratis</td><td>{item.instagramUsername ? <a href={`https://www.instagram.com/${encodeURIComponent(item.instagramUsername)}/`} target="_blank" rel="noopener noreferrer">@{item.instagramUsername}</a> : '—'}</td>
+>>>>>>> Stashed changes
         <td>{formatGrowthDate(item.submittedAt)}{item.status === 'PENDING_VERIFICATION' && item.storyEnabled && !item.storyChecked && <div className={styles.urgent}>Story perlu diperiksa</div>}</td>
         <td>{statusLabels[item.status]}{item.approvalMethod === 'PAID' && <div className={styles.muted}>Akses berbayar</div>}{item.approvalMethod === 'CHECKLIST' && <div className={styles.muted}>Tanpa verifikasi manual</div>}</td>
         <td><button type="button" className="table-action-btn" onClick={() => setSelected(item.id)}>{item.status === 'PENDING_VERIFICATION' ? 'Periksa' : 'Lihat riwayat'}</button></td>

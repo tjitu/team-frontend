@@ -1,5 +1,7 @@
 'use client';
 import { GrowthSettings } from '@/components/registration-growth/growth-settings';
+import { LifecycleSection } from '@/components/tryout-lifecycle/lifecycle-section';
+import { PrizeDistribution } from '@/components/prize-distribution/prize-distribution';
 import type { GrowthConfig } from '@/components/registration-growth/types';
 import { TryoutPromptScopeField, tryoutPromptSubtests, type TryoutPromptScope } from '@/components/tryout-prompt-scope';
 import { buildChunkPlan, detectChunk, readPlan, writePlan } from '@/components/question-prompt-chunks';
@@ -4532,6 +4534,7 @@ function ControlCenterContent() {
                 </label>
                 <GrowthSettings tryoutId={editingTryout} disabled={saving} onChange={(growthConfig, growthVersion) =>
                   setTryoutForm(value => ({ ...value, growthConfig, growthVersion }))} />
+                {editingTryout ? <LifecycleSection tryoutId={editingTryout} disabled={saving} /> : <p className="field-hint">Simpan tryout terlebih dahulu untuk mengatur siklus, pendaftaran, hasil, dan hadiah.</p>}
               </div>
               <div className="control-form-actions">
                 <button
@@ -4615,6 +4618,15 @@ function ControlCenterContent() {
               onDelete={deleteTryoutItem}
             />
           )}
+        </section>
+      )}
+
+      {section === 'tryouts' && !managingTryoutId && (
+        <section className="control-panel" aria-labelledby="prize-distribution-heading">
+          <details>
+            <summary id="prize-distribution-heading" style={{ cursor: 'pointer', fontWeight: 650 }}>Distribusi Hadiah</summary>
+            <PrizeDistribution tryouts={tryouts.map((item) => ({ id: item.id, title: item.title }))} />
+          </details>
         </section>
       )}
 

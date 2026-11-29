@@ -25,9 +25,9 @@ export function GrowthGlobalSettings({ disabled, onSaved }: { disabled: boolean;
     finally { setBusy(false); }
   }
   return <section className={styles.section} aria-label="Pengaturan komunitas global">
-    <label className="field-label">Link Komunitas JITU (global)<input className="field-input" type="url" value={url}
+    <label className="field-label">Link Komunitas JITU default (global)<input className="field-input" type="url" value={url}
       disabled={!state || busy || disabled} onChange={event => { setUrl(event.target.value); setSaved(false); }} /></label>
-    <p className={styles.muted}>Berlaku untuk semua tryout. Perubahan link langsung digunakan di seluruh pendaftaran.</p>
+    <p className={styles.muted}>Dipakai oleh tryout yang tidak mengatur link komunitas sendiri.</p>
     {error && <p role="alert" className={styles.error}>{error} <button type="button" className="table-action-btn" disabled={busy} onClick={() => setRetry(value => value + 1)}>Muat ulang link global</button></p>}
     {saved && <p role="status">Link komunitas global tersimpan.</p>}
     <button type="button" className="button button-secondary" disabled={!state || busy || disabled || !/^https:\/\/\S+$/.test(url.trim()) || state.communityUrl === url.trim()} onClick={() => void save()}>{busy ? 'Menyimpan...' : 'Simpan link global'}</button>

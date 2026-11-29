@@ -57,3 +57,5 @@ team-frontend/
 * **Registration growth**: `src/components/registration-growth/` provides persisted tryout settings, private queue, independent administrator checklist, review history and analytics. Control Center create/edit and existing participants dialog integrate these components. See `docs/registration-growth.md` and `npm run test:growth`.
 
 * Free registration now collects WhatsApp/contact email/school first; blank campaign requires follow + community, campaign mode retains follow + campaign tasks. One mutable Main DB `TryoutGrowthSettings` destination is edited through Team `tryout-growth/settings`; contact snapshots and independent community review preserve privacy/audit. See `docs/registration-growth.md`.
+
+* **Tryout lifecycle & prizes**: `components/tryout-lifecycle/` (lifecycle section inside the tryout editor) and `components/prize-distribution/` (Distribusi Hadiah tracker under the tryout table). Verification queue/review reuse `components/registration-growth/`.
