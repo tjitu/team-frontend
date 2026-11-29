@@ -61,3 +61,5 @@ team-frontend/
 * **Tryout lifecycle & prizes**: `components/tryout-lifecycle/` (lifecycle section inside the tryout editor) and `components/prize-distribution/` (Distribusi Hadiah tracker under the tryout table). Verification queue/review reuse `components/registration-growth/`.
 
 * **Remove registration**: `remove-tryout-registration.tsx` provides the shared confirmation action in the participant results and verification queue. It sends the viewed attempt or verification revision, refreshes counts/rows after success and keeps errors in the confirmation. Purchases remain intact. `npm run test:registration-removal` covers cancellation, duplicate clicks, errors and identity/version routing.
+
+* **Leaderboard highlights**: Siklus Tryout ? Leaderboard exposes the per-tryout highlight count (5/10 or any integer 0-100; 0 disables it). Saving uses the normal lifecycle revision and works independently from prize settings, including after final publication.

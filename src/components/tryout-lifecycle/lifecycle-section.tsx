@@ -13,6 +13,7 @@ interface Lifecycle {
   methodSettings: { free: boolean; coin: boolean; premium: boolean }; fullyFree: boolean; fullyFreeFlag: boolean; solutionPrice: number;
   communityUrl: string; communityUrlOverride: string | null; resultsPublished: boolean; resultsPublishedAt: string | null;
   prize: { enabled: boolean; winnerCount: number; type: string; info: string; claimOpen: boolean; tiers: Array<{ rank: number; amount: number }>; budget: number };
+  leaderboardHighlightCount: number;
   version: number;
 }
 interface Readiness { examEnded: boolean; activeAttempts: number; finishedAttempts: number; lateAttempts: number; pendingVerifications: number;
@@ -26,7 +27,7 @@ export function LifecycleSection({ tryoutId, disabled }: { tryoutId: string; dis
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [retry, setRetry] = useState(0);
   const [form, setForm] = useState<{ free: boolean; coin: boolean; premium: boolean; fullyFree: boolean; opens: string; closes: string; release: string;
-    community: string; prizeEnabled: boolean; winners: number; prizeType: string; prizeInfo: string; claimOpen: boolean; tiers: string[] } | null>(null);
+    highlightCount: number; community: string; prizeEnabled: boolean; winners: number; prizeType: string; prizeInfo: string; claimOpen: boolean; tiers: string[] } | null>(null);
 
   const hydrate = useCallback((payload: Payload) => {
     const l = payload.lifecycle;
@@ -35,7 +36,7 @@ export function LifecycleSection({ tryoutId, disabled }: { tryoutId: string; dis
       free: l.methodSettings.free, coin: l.methodSettings.coin, premium: l.methodSettings.premium, fullyFree: l.fullyFreeFlag,
       opens: toJakartaInput(l.registrationOpensAt), closes: toJakartaInput(l.registrationClosesAt), release: toJakartaInput(l.resultReleaseAt),
       community: l.communityUrlOverride ?? '', prizeEnabled: l.prize.enabled, winners: l.prize.winnerCount, prizeType: l.prize.type, prizeInfo: l.prize.info,
-      claimOpen: l.prize.claimOpen,
+      claimOpen: l.prize.claimOpen, highlightCount: l.leaderboardHighlightCount ?? 10,
       tiers: Array.from({ length: l.prize.winnerCount }, (_, index) => String(l.prize.tiers.find(tier => tier.rank === index + 1)?.amount ?? '')),
     });
   }, []);
@@ -64,7 +65,7 @@ export function LifecycleSection({ tryoutId, disabled }: { tryoutId: string; dis
     return run(() => api.patch(base(tryoutId), {
       version: l.version, freeEnabled: form.free, coinEnabled: form.coin, premiumEnabled: form.premium, fullyFree: form.fullyFree,
       registrationOpensAt: fromJakartaInput(form.opens), registrationClosesAt: fromJakartaInput(form.closes), resultReleaseAt: fromJakartaInput(form.release),
-      communityUrl: form.community.trim() || null,
+      communityUrl: form.community.trim() || null, leaderboardHighlightCount: form.highlightCount,
       ...(l.resultsPublished ? { prizeClaimOpen: form.claimOpen } : {
         prizeEnabled: form.prizeEnabled, prizeWinnerCount: form.winners, prizeType: form.prizeType.trim() || 'Saldo E-Wallet', prizeInfo: form.prizeInfo.trim() || null,
         prizeClaimOpen: form.claimOpen, prizeTiers: form.prizeEnabled ? tiers : [] }),
@@ -127,6 +128,13 @@ export function LifecycleSection({ tryoutId, disabled }: { tryoutId: string; dis
         {r.activeAttempts > 0 && r.examEnded && <button type="button" className="button button-secondary"
           onClick={() => { if (window.confirm(`Masih ada ${r.activeAttempts} peserta yang sedang mengerjakan. Tetap publikasikan?`)) void run(() => api.post(`${base(tryoutId)}/results/publish`, { force: true }), 'Hasil dipublikasikan.'); }}>Publikasikan paksa</button>}
       </div>}
+
+    <h4>Leaderboard</h4>
+    <label className="field-label">Jumlah peringkat teratas yang disorot
+      <input className="field-input" type="number" min={0} max={100} step={1} value={form.highlightCount}
+        onChange={e => set({ highlightCount: Number(e.target.value) })} />
+    </label>
+    <p className={styles.muted}>Isi 5 untuk menyorot 5 besar, 10 untuk 10 besar, atau 0 untuk menonaktifkan. Berlaku untuk peringkat nasional tryout ini dan tetap bisa diubah setelah hasil final.</p>
 
     <h4>Hadiah</h4>
     <label className="control-check"><input type="checkbox" checked={form.prizeEnabled} disabled={l.resultsPublished} onChange={e => set({ prizeEnabled: e.target.checked })} /> Aktifkan hadiah</label>

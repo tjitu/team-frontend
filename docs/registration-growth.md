@@ -29,3 +29,7 @@ See `registration-growth-files.md` for source inventory.
 The participant results table and verification queue both offer **Hapus pendaftaran** for each student. The shared confirmation names the student, explains irreversible enrollment/progress removal and confirms that purchased discussion access remains without a coin refund. Cancellation sends no request; duplicate clicks are suppressed; failures remain visible in the dialog. Success reloads rows, summaries, selections and tryout participant counts.
 
 The request uses the stable student userId and the attemptId or verificationId/version currently displayed. A stale registration or finalized ranking/prize dependency is rejected by the backend. No database migration is required. `npm run test:registration-removal` exercises the shared component behavior; existing growth tests also cover Instagram-only checklist/bulk review after resolving upstream conflict markers.
+
+## Leaderboard highlights
+
+Siklus Tryout ? Leaderboard configures how many national top ranks are highlighted. Set 5 or 10, use another integer up to 100, or set 0 to disable. This setting does not enable prizes, change prize winners or alter rankings. It remains editable after final result publication and uses the existing revision/audit rules. Requires Main DB `20261130000100_leaderboard_highlight` before deploying the apps.
