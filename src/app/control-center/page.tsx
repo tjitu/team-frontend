@@ -1406,6 +1406,8 @@ function ControlCenterContent() {
   const planScope = (member?.id ?? 'loading') + '/' + createTarget + '/' + (createTarget === 'FOR_TRYOUT' ? createTryoutId : '');
   const chunkPlan = useQuestionPlan(planScope);
   const selectedChunk = chunkPlan?.chunks[chunkIndex] ?? chunkPlan?.chunks[0];
+  // Every chunk of the plan is already saved as Draf: nothing is left to submit.
+  const chunkPlanDone = Boolean(chunkPlan && chunkPlan.chunks.length > 0 && chunkPlan.chunks.every((c) => c.saved >= c.keys.length));
   const shortCapacityExceeded = autoBalanceEnabled && createTarget === 'FOR_TRYOUT' &&
     autoBalanceAnalysis.requestedShort > autoBalanceAnalysis.shortCapacity;
   const capacityMessage = shortCapacityExceeded
@@ -8962,6 +8964,21 @@ function ControlCenterContent() {
                   Batal
                 </button>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  {chunkPlanDone && !aiJsonInput.trim() && (
+                    <span role="status" style={{ fontSize: '12px', color: '#10b981' }}>
+                      Semua chunk sudah tersimpan sebagai Draf. Tinjau di Bank Soal untuk QC.
+                    </span>
+                  )}
+                  {chunkPlanDone && !aiJsonInput.trim() ? (
+                    <button
+                      type="button"
+                      className="button button-primary"
+                      style={{ fontSize: '12px', height: '36px' }}
+                      onClick={() => { setCreateMethodModalOpen(false); setCreateMethodView('SELECT'); }}
+                    >
+                      Selesai
+                    </button>
+                  ) : (
                   <button
                     type="button"
                     className="button button-primary"
@@ -8982,6 +8999,7 @@ function ControlCenterContent() {
                       </>
                     )}
                   </button>
+                  )}
                 </div>
               </div>
             )}
