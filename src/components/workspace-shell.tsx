@@ -131,44 +131,61 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
 
   // Notifications
   const [notificationOpen, setNotificationOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(3);
-  const [notifications, setNotifications] = useState<Array<{
+  // Live action items for system owners/admins. Each item stays open until the underlying
+  // work is done (e.g. the registration is verified), so the badge shows open items, not unread ones.
+  const [actionCounts, setActionCounts] = useState({ pendingVerifications: 0, pendingHiring: 0 });
+  const notifications: Array<{
     id: string;
     title: string;
     message: string;
     time: string;
-    timestamp: number;
     unread: boolean;
     link?: string;
-  }>>([
-    {
-      id: 'notif-1',
-      title: 'Task update',
-      message: 'New high priority tasks need review in Standalone Tasks',
-      time: '12m ago',
-      timestamp: Date.now() - 12 * 60 * 1000,
-      unread: true,
-      link: '/tasks',
-    },
-    {
-      id: 'notif-2',
-      title: 'Project Activity',
-      message: 'Townhall & UTBK Batch 1 milestones were updated',
-      time: '1h ago',
-      timestamp: Date.now() - 60 * 60 * 1000,
-      unread: true,
-      link: '/projects',
-    },
-    {
-      id: 'notif-3',
-      title: 'Security Notice',
-      message: 'Session persistence active with 12h idle protection',
-      time: '3h ago',
-      timestamp: Date.now() - 180 * 60 * 1000,
-      unread: true,
-      link: '/settings',
-    },
-  ]);
+  }> = [
+    ...(actionCounts.pendingVerifications > 0
+      ? [{
+          id: 'pending-verification',
+          title: 'Verifikasi peserta',
+          message: `${actionCounts.pendingVerifications} pendaftaran peserta menunggu verifikasi`,
+          time: 'Perlu tindakan',
+          unread: true,
+          link: '/control-center?section=tryouts',
+        }]
+      : []),
+    ...(actionCounts.pendingHiring > 0
+      ? [{
+          id: 'pending-hiring',
+          title: 'Lamaran karier',
+          message: `${actionCounts.pendingHiring} lamaran baru belum ditinjau`,
+          time: 'Perlu tindakan',
+          unread: true,
+          link: '/control-center?section=careers',
+        }]
+      : []),
+  ];
+  const unreadCount = notifications.length;
+  const isSystemAdmin = member?.role === 'SYSTEM_OWNER' || member?.role === 'SYSTEM_ADMIN';
+
+  useEffect(() => {
+    if (!isSystemAdmin) return;
+    let cancelled = false;
+    const load = () => {
+      api
+        .get<{ pendingVerifications: number; pendingHiring: number }>('/team/control-center/notifications/counts', { force: true })
+        .then((counts) => {
+          if (!cancelled) setActionCounts(counts);
+        })
+        .catch(() => {
+          // Keep the last known counts if the request fails.
+        });
+    };
+    load();
+    const timer = window.setInterval(load, 60_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [isSystemAdmin]);
 
   const accountControlRef = useRef<HTMLDivElement>(null);
   const accountTriggerRef = useRef<HTMLButtonElement>(null);
@@ -313,35 +330,6 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     });
     return () => { active = false; };
   }, [isInvitationRoute, isLoginRoute, pathname]);
-
-  // Load notification read timestamp
-  useEffect(() => {
-    try {
-      const readAtStr = window.localStorage.getItem('jitu-team-notifications-read-at');
-      if (readAtStr) {
-        const readAt = Number(readAtStr);
-        setNotifications((prev) =>
-          prev.map((item) => ({ ...item, unread: item.timestamp > readAt }))
-        );
-        setUnreadCount((prev) => {
-          const unread = notifications.filter((item) => item.timestamp > readAt).length;
-          return unread;
-        });
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const markNotificationsRead = () => {
-    try {
-      window.localStorage.setItem('jitu-team-notifications-read-at', String(Date.now()));
-    } catch {
-      // ignore
-    }
-    setUnreadCount(0);
-    setNotifications((prev) => prev.map((item) => ({ ...item, unread: false })));
-  };
 
   useEffect(() => {
     if (!accountOpen && !breadcrumbMenuOpen && !notificationOpen) return;
@@ -677,12 +665,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                 ref={notificationBtnRef}
                 type="button"
                 className="topbar-icon-btn notification-btn"
-                onClick={() => {
-                  setNotificationOpen((prev) => !prev);
-                  if (!notificationOpen && unreadCount > 0) {
-                    markNotificationsRead();
-                  }
-                }}
+                onClick={() => setNotificationOpen((prev) => !prev)}
                 title="Notifications"
                 aria-label="Notifications"
                 aria-expanded={notificationOpen}
@@ -704,15 +687,6 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                         <span className="notification-pill-count">{unreadCount} new</span>
                       )}
                     </div>
-                    {unreadCount > 0 && (
-                      <button
-                        type="button"
-                        className="notification-mark-all"
-                        onClick={markNotificationsRead}
-                      >
-                        Mark all as read
-                      </button>
-                    )}
                   </div>
                   <div className="notification-list">
                     {notifications.length === 0 ? (
