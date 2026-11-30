@@ -28,7 +28,7 @@ export function GrowthSettings({ tryoutId, disabled, onChange }: {
   }
   if (!state) return <section className={styles.settings}><h3>Pendaftaran Gratis</h3>{error ? <p role="alert">{error} <button type="button" className="table-action-btn" onClick={() => setRetry(value => value + 1)}>Muat ulang</button></p> : <p>Memuat pengaturan...</p>}</section>;
   const config = state.config;
-  const itemLabel = { likeTag: 'Like & tag 3 teman', story: 'Share Instagram Story' };
+  const itemLabel = { likeTag: 'Like & tag 3 teman', repost: 'Like dan repost campaign' };
   const noCampaign = !config.campaignUrl.trim();
   return <fieldset className={styles.settings} disabled={disabled}>
     <legend>Pendaftaran Gratis</legend>
@@ -43,11 +43,10 @@ export function GrowthSettings({ tryoutId, disabled, onChange }: {
         {(Object.keys(itemLabel) as Array<keyof typeof itemLabel>).map(key => <div key={key} className={styles.requirement}>
           <label className="control-check"><input type="checkbox" checked={config.items[key].enabled} onChange={e => update({ ...config,
             items: { ...config.items, [key]: { ...config.items[key], enabled: e.target.checked } },
-            mentionRequired: key === 'story' && !e.target.checked ? false : config.mentionRequired })} /> {itemLabel[key]}</label>
+            })} /> {itemLabel[key]}</label>
           <label className="control-check"><input type="checkbox" disabled={!config.items[key].enabled} checked={config.items[key].required} onChange={e => update({ ...config, items: { ...config.items, [key]: { ...config.items[key], required: e.target.checked } } })} /> Wajib</label>
         </div>)}
       </div>
-      {config.items.story.enabled && <label className="control-check"><input type="checkbox" checked={config.mentionRequired} onChange={e => update({ ...config, mentionRequired: e.target.checked })} /> Wajib mention @jituptn di Story</label>}
     </>}
     <GrowthGlobalSettings disabled={disabled} />
   </fieldset>;

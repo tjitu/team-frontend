@@ -62,7 +62,7 @@ export function GrowthReviewDialog({ tryoutId, registrationId, onClose, onChange
         {items.map(item => <label key={item.key}><input type="checkbox" checked={Boolean(checks[item.key])} onChange={event => setChecks(value => ({ ...value, [item.key]: event.target.checked }))} />
           <span>{item.label}{!item.required && <span className={styles.muted}> · opsional</span>}</span></label>)}
       </fieldset>
-      {registration.configSnapshot.items.story.enabled && <p className={styles.muted}>Akun privat atau Story yang sudah tidak terlihat memerlukan pemeriksaan manual. Berakhirnya Story tidak mengubah status otomatis.</p>}
+      {registration.configSnapshot.items.repost?.enabled && <p className={styles.muted}>Pastikan like dan repost campaign dapat diperiksa. Akun privat memerlukan pemeriksaan manual.</p>}
       <details><summary>Pernyataan peserta</summary><ul>{Object.entries(registration.submittedChecklist).map(([key, checked]) => <li key={key}>{key}: {checked ? 'Dicentang' : 'Tidak dicentang'}</li>)}</ul></details>
       {pending && <>
         <fieldset className={styles.checklist} disabled={busy}><legend>Keputusan</legend>

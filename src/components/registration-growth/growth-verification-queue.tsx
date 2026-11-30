@@ -10,7 +10,7 @@ import styles from './growth.module.css';
 
 export function GrowthVerificationQueue({ tryoutId, onChanged }: { tryoutId: string; onChanged: () => void }) {
   const [q, setQ] = useState(''), [status, setStatus] = useState('PENDING_VERIFICATION');
-  const [from, setFrom] = useState(''), [to, setTo] = useState(''), [storyPriority, setStoryPriority] = useState(false);
+  const [from, setFrom] = useState(''), [to, setTo] = useState(''), [repostPriority, setRepostPriority] = useState(false);
   const [page, setPage] = useState(0), [refresh, setRefresh] = useState(0);
   const [data, setData] = useState<VerificationQueue | null>(null);
   const request = useRef(0);
@@ -20,7 +20,7 @@ export function GrowthVerificationQueue({ tryoutId, onChanged }: { tryoutId: str
   const [loading, setLoading] = useState(true), [error, setError] = useState(''), [selected, setSelected] = useState<string | null>(null);
   const load = useCallback(async () => {
     const generation = ++request.current;
-    const query = new URLSearchParams({ page: String(page), limit: '50', storyPriority: String(storyPriority) });
+    const query = new URLSearchParams({ page: String(page), limit: '50', repostPriority: String(repostPriority) });
     if (q.trim()) query.set('q', q.trim()); if (status) query.set('status', status);
     if (from) query.set('from', from); if (to) query.set('to', to);
     setLoading(true); setError('');
@@ -33,12 +33,12 @@ export function GrowthVerificationQueue({ tryoutId, onChanged }: { tryoutId: str
     }
     catch (cause) { if (generation === request.current) setError(cause instanceof Error ? cause.message : 'Pengajuan gagal dimuat.'); }
     finally { if (generation === request.current) setLoading(false); }
-  }, [tryoutId, q, status, from, to, page, storyPriority]);
+  }, [tryoutId, q, status, from, to, page, repostPriority]);
   useEffect(() => {
     const timer = setTimeout(() => { void load(); }, 250);
     return () => { clearTimeout(timer); request.current += 1; };
   }, [load, refresh]);
-  useEffect(() => { setSelectedIds([]); }, [q, status, from, to, page, storyPriority]);
+  useEffect(() => { setSelectedIds([]); }, [q, status, from, to, page, repostPriority]);
   const pendingIds = data?.items.filter(item => item.status === 'PENDING_VERIFICATION').map(item => item.id) ?? [];
   useEffect(() => {
     if (selectAll.current) selectAll.current.indeterminate = selectedIds.length > 0 && selectedIds.length < pendingIds.length;
@@ -60,8 +60,8 @@ export function GrowthVerificationQueue({ tryoutId, onChanged }: { tryoutId: str
       <label className="field-label">Sampai (WIB)<input type="date" className="field-input" value={to} onChange={e => { setTo(e.target.value); setPage(0); }} /></label>
       <button type="button" className="button button-secondary" disabled={loading} onClick={() => setRefresh(value => value + 1)}>Muat ulang</button>
     </div>
-    <label className="control-check"><input type="checkbox" checked={storyPriority} onChange={e => { setStoryPriority(e.target.checked); setPage(0); }} /> Prioritaskan Story yang belum diperiksa</label>
-    <p className={styles.muted}>Pengajuan terlama ditampilkan lebih dahulu. Waktu Story berlalu tidak menolak pendaftaran secara otomatis.</p>
+    <label className="control-check"><input type="checkbox" checked={repostPriority} onChange={e => { setRepostPriority(e.target.checked); setPage(0); }} /> Prioritaskan repost yang belum diperiksa</label>
+    <p className={styles.muted}>Pengajuan terlama ditampilkan lebih dahulu. Pendaftaran tidak ditolak secara otomatis sebelum pemeriksaan admin.</p>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     <div className={styles.bulkBar}>
       <span>{selectedIds.length} dipilih · Pilihan berlaku untuk halaman ini (maks. 50).</span>
@@ -72,7 +72,7 @@ export function GrowthVerificationQueue({ tryoutId, onChanged }: { tryoutId: str
       <tbody>{data.items.map(item => <tr key={item.id}>
         <td><input type="checkbox" aria-label={`Pilih ${item.name}`} disabled={item.status !== 'PENDING_VERIFICATION'} checked={selectedIds.includes(item.id)} onChange={e => toggle(item.id, e.target.checked)} /></td>
         <td>{item.name}</td><td>{item.email}</td><td>Gratis</td><td>{item.instagramUsername ? <a href={`https://www.instagram.com/${encodeURIComponent(item.instagramUsername)}/`} target="_blank" rel="noopener noreferrer">@{item.instagramUsername}</a> : '—'}</td>
-        <td>{formatGrowthDate(item.submittedAt)}{item.status === 'PENDING_VERIFICATION' && item.storyEnabled && !item.storyChecked && <div className={styles.urgent}>Story perlu diperiksa</div>}</td>
+        <td>{formatGrowthDate(item.submittedAt)}{item.status === 'PENDING_VERIFICATION' && item.repostEnabled && !item.repostChecked && <div className={styles.urgent}>Repost perlu diperiksa</div>}</td>
         <td>{statusLabels[item.status]}{item.approvalMethod === 'PAID' && <div className={styles.muted}>Akses berbayar</div>}{item.approvalMethod === 'CHECKLIST' && <div className={styles.muted}>Tanpa verifikasi manual</div>}</td>
         <td><div className={styles.actions}>
           <button type="button" className="table-action-btn" onClick={() => setSelected(item.id)}>{item.status === 'PENDING_VERIFICATION' ? 'Periksa' : 'Lihat riwayat'}</button>

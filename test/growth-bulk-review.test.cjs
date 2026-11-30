@@ -9,7 +9,7 @@ function load(name) {
   return mod.exports;
 }
 const { isBulkReviewReady, submitBulkApprovals } = load('growth-bulk-review');
-const config = { items: { follow: { enabled: true, required: true }, likeTag: { enabled: true, required: true }, story: { enabled: false }, community: { enabled: true } } };
+const config = { items: { follow: { enabled: true, required: true }, likeTag: { enabled: true, required: true }, repost: { enabled: false }, community: { enabled: true } } };
 function entry(id, checks = {}) { return { id, checks, registration: { id, version: 7, status: 'PENDING_VERIFICATION', configSnapshot: config } }; }
 
 test('bulk approval requires each participant independent mandatory checks', async () => {

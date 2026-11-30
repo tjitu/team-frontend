@@ -63,3 +63,5 @@ team-frontend/
 * **Remove registration**: `remove-tryout-registration.tsx` provides the shared confirmation action in the participant results and verification queue. It sends the viewed attempt or verification revision, refreshes counts/rows after success and keeps errors in the confirmation. Purchases remain intact. `npm run test:registration-removal` covers cancellation, duplicate clicks, errors and identity/version routing.
 
 * **Leaderboard highlights**: Siklus Tryout ? Leaderboard exposes the per-tryout highlight count (5/10 or any integer 0-100; 0 disables it). Saving uses the normal lifecycle revision and works independently from prize settings, including after final publication.
+
+* **Campaign repost requirement**: Pendaftaran Gratis replaces Story/mention controls with ?Like dan repost campaign?. Admin review deduplicates the Like requirement across Like/tag and repost tasks, exposes a separate Repost check, and uses repost priority/notices. Existing history remains available.
