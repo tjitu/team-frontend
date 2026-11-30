@@ -22,6 +22,7 @@ import {
   Moon,
   Bell,
   CheckCheck,
+  X,
   Coins,
   GraduationCap,
   Layers,
@@ -133,38 +134,55 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const [notificationOpen, setNotificationOpen] = useState(false);
   // Live action items for system owners/admins. Each item stays open until the underlying
   // work is done (e.g. the registration is verified), so the badge shows open items, not unread ones.
-  const [actionCounts, setActionCounts] = useState({ pendingVerifications: 0, pendingHiring: 0 });
-  const notifications: Array<{
-    id: string;
-    title: string;
-    message: string;
-    time: string;
-    unread: boolean;
-    link?: string;
-  }> = [
-    ...(actionCounts.pendingVerifications > 0
-      ? [{
-          id: 'pending-verification',
-          title: 'Verifikasi peserta',
-          message: `${actionCounts.pendingVerifications} pendaftaran peserta menunggu verifikasi`,
-          time: 'Perlu tindakan',
-          unread: true,
-          link: '/control-center?section=tryouts',
-        }]
-      : []),
-    ...(actionCounts.pendingHiring > 0
-      ? [{
-          id: 'pending-hiring',
-          title: 'Lamaran karier',
-          message: `${actionCounts.pendingHiring} lamaran baru belum ditinjau`,
-          time: 'Perlu tindakan',
-          unread: true,
-          link: '/control-center?section=careers',
-        }]
-      : []),
+  type ActionKey = 'pendingVerifications' | 'pendingHiring';
+  const NOTIFICATION_DISMISS_KEY = 'jitu-team-notifications-dismissed';
+  const [actionCounts, setActionCounts] = useState<Record<ActionKey, number>>({ pendingVerifications: 0, pendingHiring: 0 });
+  // Count at the moment each item was dismissed. A dismissed item comes back only when its count grows past that value.
+  const [dismissedAt, setDismissedAt] = useState<Record<ActionKey, number>>({ pendingVerifications: 0, pendingHiring: 0 });
+  const actionItems: Array<{ key: ActionKey; id: string; title: string; message: string; link: string }> = [
+    {
+      key: 'pendingVerifications',
+      id: 'pending-verification',
+      title: 'Verifikasi peserta',
+      message: `${actionCounts.pendingVerifications} pendaftaran peserta menunggu verifikasi`,
+      link: '/control-center?section=tryouts',
+    },
+    {
+      key: 'pendingHiring',
+      id: 'pending-hiring',
+      title: 'Lamaran karier',
+      message: `${actionCounts.pendingHiring} lamaran baru belum ditinjau`,
+      link: '/control-center?section=careers',
+    },
   ];
+  const notifications = actionItems.filter((item) => actionCounts[item.key] > dismissedAt[item.key]);
   const unreadCount = notifications.length;
   const isSystemAdmin = member?.role === 'SYSTEM_OWNER' || member?.role === 'SYSTEM_ADMIN';
+
+  const dismissNotification = (key: ActionKey) => {
+    const next = { ...dismissedAt, [key]: actionCounts[key] };
+    setDismissedAt(next);
+    try {
+      window.localStorage.setItem(NOTIFICATION_DISMISS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(NOTIFICATION_DISMISS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setDismissedAt({
+          pendingVerifications: Number(parsed.pendingVerifications) || 0,
+          pendingHiring: Number(parsed.pendingHiring) || 0,
+        });
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   useEffect(() => {
     if (!isSystemAdmin) return;
@@ -173,7 +191,23 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       api
         .get<{ pendingVerifications: number; pendingHiring: number }>('/team/control-center/notifications/counts', { force: true })
         .then((counts) => {
-          if (!cancelled) setActionCounts(counts);
+          if (cancelled) return;
+          setActionCounts(counts);
+          // If a count dropped below its dismissed value (work was done), lower the dismissed value
+          // so the next new pending item shows up again.
+          setDismissedAt((prev) => {
+            const next = {
+              pendingVerifications: Math.min(prev.pendingVerifications, counts.pendingVerifications),
+              pendingHiring: Math.min(prev.pendingHiring, counts.pendingHiring),
+            };
+            if (next.pendingVerifications === prev.pendingVerifications && next.pendingHiring === prev.pendingHiring) return prev;
+            try {
+              window.localStorage.setItem(NOTIFICATION_DISMISS_KEY, JSON.stringify(next));
+            } catch {
+              // ignore
+            }
+            return next;
+          });
         })
         .catch(() => {
           // Keep the last known counts if the request fails.
@@ -696,21 +730,34 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                       </div>
                     ) : (
                       notifications.map((n) => (
-                        <Link
-                          key={n.id}
-                          href={n.link || '/activity'}
-                          className={`notification-item ${n.unread ? 'is-unread' : ''}`}
-                          onClick={() => setNotificationOpen(false)}
-                        >
-                          <div className="notification-item-icon">
-                            <Activity className="w-3.5 h-3.5" />
-                          </div>
-                          <div className="notification-item-content">
-                            <p className="notification-item-text">{n.message}</p>
-                            <span className="notification-item-time">{n.time}</span>
-                          </div>
-                          {n.unread && <span className="notification-unread-indicator" />}
-                        </Link>
+                        <div key={n.id} className="notification-row">
+                          <Link
+                            href={n.link}
+                            className="notification-item is-unread"
+                            onClick={() => {
+                              dismissNotification(n.key);
+                              setNotificationOpen(false);
+                            }}
+                          >
+                            <div className="notification-item-icon">
+                              <Activity className="w-3.5 h-3.5" />
+                            </div>
+                            <div className="notification-item-content">
+                              <p className="notification-item-text">{n.message}</p>
+                              <span className="notification-item-time">Perlu tindakan</span>
+                            </div>
+                            <span className="notification-unread-indicator" />
+                          </Link>
+                          <button
+                            type="button"
+                            className="notification-dismiss"
+                            aria-label={`Hapus notifikasi: ${n.title}`}
+                            title="Hapus"
+                            onClick={() => dismissNotification(n.key)}
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       ))
                     )}
                   </div>

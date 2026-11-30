@@ -4961,6 +4961,36 @@ html.dark .combobox-popup {
   margin-top: 6px;
 }
 
+.notification-row {
+  position: relative;
+}
+
+.notification-row .notification-item {
+  padding-right: 2.5rem;
+}
+
+.notification-dismiss {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-fg);
+  cursor: pointer;
+}
+
+.notification-dismiss:hover {
+  background: var(--surface-muted, rgba(127, 127, 127, 0.15));
+  color: var(--fg, inherit);
+}
+
 .notification-footer {
   padding: 9px 14px;
   border-top: 1px solid var(--border);
