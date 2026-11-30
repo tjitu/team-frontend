@@ -28,15 +28,15 @@ export function GrowthSettings({ tryoutId, disabled, onChange }: {
   }
   if (!state) return <section className={styles.settings}><h3>Pendaftaran Gratis</h3>{error ? <p role="alert">{error} <button type="button" className="table-action-btn" onClick={() => setRetry(value => value + 1)}>Muat ulang</button></p> : <p>Memuat pengaturan...</p>}</section>;
   const config = state.config;
-  const itemLabel = { likeTag: 'Like & tag 3 teman', repost: 'Like dan repost campaign' };
+  const itemLabel = { likeTag: 'Like & tag 3 teman', repost: 'Like dan repost Feeds' };
   const noCampaign = !config.campaignUrl.trim();
   return <fieldset className={styles.settings} disabled={disabled}>
     <legend>Pendaftaran Gratis</legend>
     <p className={styles.muted}>Peserta mengisi checklist Instagram dan username. Admin memverifikasi secara manual.</p>
     <label className="control-check"><input type="checkbox" checked={config.manualVerification} onChange={e => update({ ...config, manualVerification: e.target.checked })} /> Verifikasi manual sebelum akses tryout</label>
     <label className="field-label">URL profil Instagram<input type="url" required className="field-input" value={config.profileUrl} onChange={e => update({ ...config, profileUrl: e.target.value })} /></label>
-    <label className="field-label">URL postingan kampanye Instagram<input type="url" className="field-input" value={config.campaignUrl} placeholder="https://www.instagram.com/p/..." onChange={e => update({ ...config, campaignUrl: e.target.value })} /></label>
-    <p className={styles.muted}>{noCampaign ? 'Tanpa URL kampanye hanya follow @jituptn yang diminta, dan pendaftaran tidak dapat dibuka.' : 'Checklist di bawah ditampilkan ke peserta dan diperiksa admin.'}</p>
+    <label className="field-label">URL Feeds Instagram<input type="url" className="field-input" value={config.campaignUrl} placeholder="https://www.instagram.com/p/..." onChange={e => update({ ...config, campaignUrl: e.target.value })} /></label>
+    <p className={styles.muted}>{noCampaign ? 'Tanpa URL Feeds hanya follow @jituptn yang diminta, dan pendaftaran tidak dapat dibuka.' : 'Checklist di bawah ditampilkan ke peserta dan diperiksa admin.'}</p>
     <label className="control-check"><input type="checkbox" checked disabled /> Follow Instagram @jituptn (wajib)</label>
     {!noCampaign && <>
       <div className={styles.requirements}>

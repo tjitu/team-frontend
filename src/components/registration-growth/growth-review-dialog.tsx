@@ -55,14 +55,14 @@ export function GrowthReviewDialog({ tryoutId, registrationId, onClose, onChange
       <nav className={styles.links} aria-label="Tautan verifikasi">
         {registration.instagramUsername && <a href={`https://www.instagram.com/${encodeURIComponent(registration.instagramUsername)}/`} target="_blank" rel="noopener noreferrer">@{registration.instagramUsername}</a>}
         <a href={registration.configSnapshot.profileUrl} target="_blank" rel="noopener noreferrer">Profil JITU</a>
-        {registration.configSnapshot.campaignUrl && <a href={registration.configSnapshot.campaignUrl} target="_blank" rel="noopener noreferrer">Postingan kampanye</a>}
+        {registration.configSnapshot.campaignUrl && <a href={registration.configSnapshot.campaignUrl} target="_blank" rel="noopener noreferrer">Feeds Instagram</a>}
       </nav>
       <p className={styles.muted}>Checklist peserta adalah pernyataan peserta. Konfirmasi pemeriksaan admin secara terpisah.</p>
       <fieldset className={styles.checklist} disabled={!pending || busy}><legend>Pemeriksaan admin</legend>
         {items.map(item => <label key={item.key}><input type="checkbox" checked={Boolean(checks[item.key])} onChange={event => setChecks(value => ({ ...value, [item.key]: event.target.checked }))} />
           <span>{item.label}{!item.required && <span className={styles.muted}> · opsional</span>}</span></label>)}
       </fieldset>
-      {registration.configSnapshot.items.repost?.enabled && <p className={styles.muted}>Pastikan like dan repost campaign dapat diperiksa. Akun privat memerlukan pemeriksaan manual.</p>}
+      {registration.configSnapshot.items.repost?.enabled && <p className={styles.muted}>Pastikan like dan repost Feeds dapat diperiksa. Akun privat memerlukan pemeriksaan manual.</p>}
       <details><summary>Pernyataan peserta</summary><ul>{Object.entries(registration.submittedChecklist).map(([key, checked]) => <li key={key}>{key}: {checked ? 'Dicentang' : 'Tidak dicentang'}</li>)}</ul></details>
       {pending && <>
         <fieldset className={styles.checklist} disabled={busy}><legend>Keputusan</legend>

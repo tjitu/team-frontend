@@ -36,7 +36,7 @@ export const statusLabels: Record<VerificationStatus, string> = {
 };
 export const rejectionOptions = [
   'Belum follow Instagram @jituptn.', 'Belum like postingan tryout.', 'Belum tag 3 teman.',
-  'Belum repost campaign.', 'Username Instagram tidak ditemukan.',
+  'Belum repost Feeds.', 'Username Instagram tidak ditemukan.',
   'Aktivitas Instagram tidak dapat diverifikasi.',
   'Akun Instagram privat sehingga tidak dapat diperiksa.',
 ];
@@ -47,9 +47,9 @@ export function verificationItems(config: GrowthConfig): Array<{ key: AdminItem;
   const result: Array<{ key: AdminItem; label: string; required: boolean }> = [];
   if (config.items.follow.enabled) result.push({ key: 'follow', label: 'Follow Instagram @jituptn', required: config.items.follow.required });
   const likeTag = config.items.likeTag, repost = config.items.repost;
-  if (likeTag.enabled || repost?.enabled) result.push({ key: 'like', label: 'Like postingan campaign',
+  if (likeTag.enabled || repost?.enabled) result.push({ key: 'like', label: 'Like postingan Feeds',
     required: (likeTag.enabled && likeTag.required) || Boolean(repost?.enabled && repost.required) });
-  if (likeTag.enabled) result.push({ key: 'tag', label: 'Tag 3 teman di postingan campaign', required: likeTag.required });
-  if (repost?.enabled) result.push({ key: 'repost', label: 'Repost campaign', required: repost.required });
+  if (likeTag.enabled) result.push({ key: 'tag', label: 'Tag 3 teman di postingan Feeds', required: likeTag.required });
+  if (repost?.enabled) result.push({ key: 'repost', label: 'Repost Feeds', required: repost.required });
   return result;
 }

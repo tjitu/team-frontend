@@ -38,9 +38,9 @@ test('campaign settings replace Story/mention controls with a versioned repost s
  };
  compiled._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,file);
  const tree=compiled.exports.GrowthSettings({tryoutId:'to',disabled:false,onChange:(next,version)=>{saved={next,version};}});
- const html=renderToStaticMarkup(tree);assert.ok(html.includes('Like dan repost campaign'));assert.ok(!/Story|mention @jituptn/.test(html));
+ const html=renderToStaticMarkup(tree);assert.ok(html.includes('Like dan repost Feeds'));assert.ok(!/Story|mention @jituptn/.test(html));
  const labels=[];function visit(e){if(!e||typeof e!=='object')return;if(e.type==='label')labels.push(e);React.Children.forEach(e.props?.children,visit);}visit(tree);
- const label=labels.find(e=>React.Children.toArray(e.props.children).some(c=>typeof c==='string'&&c.includes('Like dan repost campaign')));
+ const label=labels.find(e=>React.Children.toArray(e.props.children).some(c=>typeof c==='string'&&c.includes('Like dan repost Feeds')));
  const checkbox=React.Children.toArray(label.props.children).find(e=>e.type==='input');checkbox.props.onChange({target:{checked:false}});
  assert.equal(saved.version,7);assert.equal(saved.next.items.repost.enabled,false);assert.deepEqual(saved.next.items.likeTag,value.items.likeTag);
 });

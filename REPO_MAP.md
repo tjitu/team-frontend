@@ -64,4 +64,4 @@ team-frontend/
 
 * **Leaderboard highlights**: Siklus Tryout ? Leaderboard exposes the per-tryout highlight count (5/10 or any integer 0-100; 0 disables it). Saving uses the normal lifecycle revision and works independently from prize settings, including after final publication.
 
-* **Campaign repost requirement**: Pendaftaran Gratis replaces Story/mention controls with ?Like dan repost campaign?. Admin review deduplicates the Like requirement across Like/tag and repost tasks, exposes a separate Repost check, and uses repost priority/notices. Existing history remains available.
+* **Campaign repost requirement**: Pendaftaran Gratis replaces Story/mention controls with ?Like dan repost Feeds?. Admin review deduplicates the Like requirement across Like/tag and repost tasks, exposes a separate Repost check, and uses repost priority/notices. Existing history remains available.
