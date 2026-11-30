@@ -31,7 +31,7 @@ type TryoutHeaderMeta = {
   code: number;
   title: string;
   curationStatus?: TryoutCurationStatus;
-  lifecycleStatus?: 'DRAFT' | 'PUBLIC' | 'LIVE';
+  lifecycleStatus?: 'DRAFT' | 'PUBLIC' | 'LIVE' | 'FINISHED';
   isPublic?: boolean;
   scheduledStart?: string | null;
   revisionNotes?: string | null;
@@ -46,7 +46,7 @@ type TryoutHeaderMeta = {
   finishedCount?: number;
 };
 
-function resolveTryoutLifecycle(tryout: TryoutHeaderMeta): 'DRAFT' | 'PUBLIC' | 'LIVE' {
+function resolveTryoutLifecycle(tryout: TryoutHeaderMeta): 'DRAFT' | 'PUBLIC' | 'LIVE' | 'FINISHED' {
   if (tryout.lifecycleStatus) return tryout.lifecycleStatus;
   if ((tryout.curationStatus || 'DRAFT').toUpperCase() !== 'PUBLISHED' || tryout.isPublic === false) {
     return 'DRAFT';
@@ -191,7 +191,7 @@ export function TryoutWorkflowHeader({
             fontWeight: 700,
           }}
         >
-          {lifecycle === 'LIVE' ? 'Live' : lifecycle === 'PUBLIC' ? 'Public' : 'Draft'}
+          {lifecycle === 'LIVE' ? 'Live' : lifecycle === 'PUBLIC' ? 'Public' : lifecycle === 'FINISHED' ? 'Selesai' : 'Draft'}
         </span>
 
         <span

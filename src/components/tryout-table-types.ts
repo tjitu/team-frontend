@@ -1,7 +1,7 @@
 import type { TryoutCurationStatus } from './question-lifecycle-types';
 import type { GrowthConfig } from './registration-growth/types';
 
-export type TryoutLifecycle = 'DRAFT' | 'PUBLIC' | 'LIVE';
+export type TryoutLifecycle = 'DRAFT' | 'PUBLIC' | 'LIVE' | 'FINISHED';
 
 export interface Tryout {
   growthConfig?: GrowthConfig;

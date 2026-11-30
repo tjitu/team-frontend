@@ -790,10 +790,10 @@ function ControlCenterContent() {
     submitting: false,
   });
   const [tryoutWorkspaceRefreshKey, setTryoutWorkspaceRefreshKey] = React.useState(0);
-  const [tryoutStatusFilter, setTryoutStatusFilter] = React.useState<'ALL' | 'DRAFT' | 'PUBLIC' | 'LIVE'>('ALL');
+  const [tryoutStatusFilter, setTryoutStatusFilter] = React.useState<'ALL' | 'DRAFT' | 'PUBLIC' | 'LIVE' | 'FINISHED'>('ALL');
   const [tryoutWorkflowBusyId, setTryoutWorkflowBusyId] = React.useState<string | null>(null);
 
-  const getTryoutLifecycle = React.useCallback((t: Tryout): 'DRAFT' | 'PUBLIC' | 'LIVE' => {
+  const getTryoutLifecycle = React.useCallback((t: Tryout): 'DRAFT' | 'PUBLIC' | 'LIVE' | 'FINISHED' => {
     if (t.lifecycleStatus) return t.lifecycleStatus;
     if ((t.curationStatus || 'DRAFT').toUpperCase() !== 'PUBLISHED' || !t.isPublic) return 'DRAFT';
     if (t.scheduledStart && new Date(t.scheduledStart).getTime() > Date.now()) return 'PUBLIC';
@@ -805,6 +805,7 @@ function ControlCenterContent() {
       DRAFT: 0,
       PUBLIC: 0,
       LIVE: 0,
+      FINISHED: 0,
     };
     for (const item of tryouts) {
       const s = getTryoutLifecycle(item);
@@ -4572,6 +4573,7 @@ function ControlCenterContent() {
                 { id: 'DRAFT', label: `Draft (${tryoutStatusCounts.DRAFT})` },
                 { id: 'PUBLIC', label: `Public (${tryoutStatusCounts.PUBLIC})` },
                 { id: 'LIVE', label: `Live (${tryoutStatusCounts.LIVE})` },
+                { id: 'FINISHED', label: `Selesai (${tryoutStatusCounts.FINISHED})` },
               ] as const
             ).map((tab) => {
               const active = tryoutStatusFilter === tab.id;

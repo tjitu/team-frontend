@@ -10,8 +10,8 @@ import type { Tryout, TryoutActions, TryoutLifecycle } from './tryout-table-type
 import styles from './tryout-table.module.css';
 
 const column = createColumnHelper<DataTableFeatures, Tryout>();
-const lifecycleLabels = { DRAFT: 'Draft', PUBLIC: 'Public', LIVE: 'Live' };
-const lifecycleStyles = { DRAFT: styles.draft, PUBLIC: styles.public, LIVE: styles.live };
+const lifecycleLabels = { DRAFT: 'Draft', PUBLIC: 'Public', LIVE: 'Live', FINISHED: 'Selesai' };
+const lifecycleStyles = { DRAFT: styles.draft, PUBLIC: styles.public, LIVE: styles.live, FINISHED: styles.draft };
 
 interface Props extends TryoutActions {
   tryouts: Tryout[];
