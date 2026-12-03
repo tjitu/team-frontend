@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:ranking-download": "node --test test/ranking-download.test.cjs",
     "test:auth": "node --test test/auth-redirect.test.cjs",
     "test:growth": "node --test test/growth-ui.test.cjs test/growth-bulk-review.test.cjs",
     "test:affiliate": "node --test test/affiliate-ui.test.cjs test/team-member-creation.test.cjs",

@@ -8,6 +8,7 @@ import { GrowthVerificationQueue } from './registration-growth/growth-verificati
 import growthStyles from './registration-growth/growth.module.css';
 import { OperationalDialog } from './ui/operational-dialog';
 import { RemoveTryoutRegistration } from './remove-tryout-registration';
+import { DownloadTopRanking } from './download-top-ranking';
 
 type Participant = {
   id: string; userId: string; name: string; email: string; status: string;
@@ -45,6 +46,7 @@ export function TryoutParticipants({ tryout, onClose, onChanged }: { tryout: Try
         <div className={styles.header}>
           <div><h2 id={titleId}>Peserta: {tryout.title}</h2><p>Kelola hasil pengerjaan dan verifikasi pendaftaran peserta.</p></div>
           <div className={styles.headerActions}>
+          {tab === 'results' && <DownloadTopRanking tryoutId={tryout.id} tryoutTitle={tryout.title} disabled={Boolean(busy)} />}
           {tab === 'results' && <button type="button" className="table-action-btn" disabled={loading} onClick={() => void load()}>Muat ulang</button>}
           <button type="button" className="table-action-btn" disabled={Boolean(busy)} onClick={onClose}>Tutup</button>
           </div>

@@ -2,6 +2,7 @@
 
 import { CheckCircle2, Edit, ExternalLink, Layers, RotateCcw, Sliders, Trash2, Users } from 'lucide-react';
 import type { Tryout, TryoutActions, TryoutLifecycle } from './tryout-table-types';
+import { DownloadTopRanking } from './download-top-ranking';
 
 interface Props extends TryoutActions {
   tryout: Tryout;
@@ -24,6 +25,7 @@ export function TryoutTableActions({
       <button type="button" className="table-action-btn" disabled={disabled} onClick={() => onParticipants(tryout)}>
         <Users className="action-icon" /> Peserta
       </button>
+      <DownloadTopRanking tryoutId={tryout.id} tryoutTitle={tryout.title} disabled={disabled} />
       <button type="button" className="table-action-btn" disabled={disabled}
         onClick={() => onAutoBalance(tryout)} title="Atur Auto-Balance komposisi tipe, level, dan materi tryout">
         <Sliders className="action-icon" /> Auto-Balance

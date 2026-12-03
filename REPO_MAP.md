@@ -64,4 +64,6 @@ team-frontend/
 
 * **Leaderboard highlights**: Siklus Tryout ? Leaderboard exposes the per-tryout highlight count (5/10 or any integer 0-100; 0 disables it). Saving uses the normal lifecycle revision and works independently from prize settings, including after final publication.
 
+* **Top ranking ZIP**: `download-top-ranking.tsx` adds the download action to each tryout row and participant results header. `lib/api-download.ts` uses the shared authenticated `requestResponse` transport (private ZIPs bypass the JSON cache). Shared API types live in `lib/api-types.ts` and remain re-exported by `lib/api.ts`. Saved highlight count and result availability are enforced by Team Backend.
+
 * **Campaign repost requirement**: Pendaftaran Gratis replaces Story/mention controls with ?Like dan repost Feeds?. Admin review deduplicates the Like requirement across Like/tag and repost tasks, exposes a separate Repost check, and uses repost priority/notices. Existing history remains available.
